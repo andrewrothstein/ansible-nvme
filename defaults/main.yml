@@ -1,0 +1,30 @@
+---
+# defaults file for nvme
+
+nvme_cli_install: true
+
+# NVMe-oF target configuration
+nvme_target_enable: false
+nvme_target_subsystems: []
+#   - nqn: nqn.2024-01.io.example:nvme0
+#     allow_any_host: true
+#     namespaces:
+#       - id: 1
+#         device: /dev/nvme0n1
+
+nvme_target_ports: []
+#   - id: 1
+#     addr: 192.168.1.100
+#     port: 4420
+#     transport: tcp
+#     adrfam: ipv4
+#     subsystems:
+#       - nqn.2024-01.io.example:nvme0
+
+# NVMe-oF initiator/client configuration
+nvme_initiator_enable: false
+nvme_initiator_connections: []
+#   - nqn: nqn.2024-01.io.example:nvme0
+#     addr: 192.168.1.100
+#     port: 4420
+#     transport: tcp

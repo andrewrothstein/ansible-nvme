@@ -1,0 +1,11 @@
+---
+- name: Reload systemd
+  become: true
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart nvmet-target
+  become: true
+  ansible.builtin.systemd:
+    name: nvmet-target
+    state: restarted

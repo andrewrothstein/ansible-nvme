@@ -1,0 +1,14 @@
+---
+- name: Testing andrewrothstein.nvme role
+  hosts: all
+  tasks:
+    - name: Installing andrewrothstein.nvme
+      ansible.builtin.include_role:
+        name: '{{ playbook_dir }}'
+    - name: Executing 'nvme --version'
+      ansible.builtin.command: nvme --version
+      changed_when: false
+      register: 'nvme_test_output'
+    - name: Output from 'nvme --version'
+      ansible.builtin.debug:
+        msg: '{{ nvme_test_output.stdout }}'

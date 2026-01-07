@@ -1,0 +1,13 @@
+[Unit]
+Description=NVMe-oF Target
+After=network.target
+Requires=sys-kernel-config.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/nvmet-target-config.sh start
+ExecStop=/usr/local/bin/nvmet-target-config.sh stop
+
+[Install]
+WantedBy=multi-user.target

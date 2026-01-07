@@ -1,0 +1,85 @@
+#!/bin/bash
+# NVMe-oF Target Configuration Script
+# Managed by Ansible - do not edit manually
+
+set -e
+
+CONFIGFS=/sys/kernel/config/nvmet
+
+start() {
+    # Load kernel modules
+{% for mod in nvme_target_kernel_modules %}
+    modprobe {{ mod }}
+{% endfor %}
+
+    # Create subsystems
+{% for subsys in nvme_target_subsystems %}
+    mkdir -p ${CONFIGFS}/subsystems/{{ subsys.nqn }}
+{% if subsys.allow_any_host | default(false) %}
+    echo 1 > ${CONFIGFS}/subsystems/{{ subsys.nqn }}/attr_allow_any_host
+{% else %}
+    echo 0 > ${CONFIGFS}/subsystems/{{ subsys.nqn }}/attr_allow_any_host
+{% endif %}
+
+    # Create namespaces for {{ subsys.nqn }}
+{% for ns in subsys.namespaces | default([]) %}
+    mkdir -p ${CONFIGFS}/subsystems/{{ subsys.nqn }}/namespaces/{{ ns.id }}
+    echo "{{ ns.device }}" > ${CONFIGFS}/subsystems/{{ subsys.nqn }}/namespaces/{{ ns.id }}/device_path
+    echo 1 > ${CONFIGFS}/subsystems/{{ subsys.nqn }}/namespaces/{{ ns.id }}/enable
+{% endfor %}
+
+{% endfor %}
+    # Create ports
+{% for port in nvme_target_ports %}
+    mkdir -p ${CONFIGFS}/ports/{{ port.id }}
+    echo "{{ port.addr }}" > ${CONFIGFS}/ports/{{ port.id }}/addr_traddr
+    echo "{{ port.transport | default('tcp') }}" > ${CONFIGFS}/ports/{{ port.id }}/addr_trtype
+    echo "{{ port.port | default(4420) }}" > ${CONFIGFS}/ports/{{ port.id }}/addr_trsvcid
+    echo "{{ port.adrfam | default('ipv4') }}" > ${CONFIGFS}/ports/{{ port.id }}/addr_adrfam
+
+    # Link subsystems to port {{ port.id }}
+{% for nqn in port.subsystems | default([]) %}
+    ln -sf ${CONFIGFS}/subsystems/{{ nqn }} ${CONFIGFS}/ports/{{ port.id }}/subsystems/{{ nqn }}
+{% endfor %}
+
+{% endfor %}
+    echo "NVMe-oF target started"
+}
+
+stop() {
+    # Unlink subsystems from ports
+{% for port in nvme_target_ports %}
+{% for nqn in port.subsystems | default([]) %}
+    rm -f ${CONFIGFS}/ports/{{ port.id }}/subsystems/{{ nqn }} 2>/dev/null || true
+{% endfor %}
+    rmdir ${CONFIGFS}/ports/{{ port.id }} 2>/dev/null || true
+{% endfor %}
+
+    # Disable and remove namespaces and subsystems
+{% for subsys in nvme_target_subsystems %}
+{% for ns in subsys.namespaces | default([]) %}
+    echo 0 > ${CONFIGFS}/subsystems/{{ subsys.nqn }}/namespaces/{{ ns.id }}/enable 2>/dev/null || true
+    rmdir ${CONFIGFS}/subsystems/{{ subsys.nqn }}/namespaces/{{ ns.id }} 2>/dev/null || true
+{% endfor %}
+    rmdir ${CONFIGFS}/subsystems/{{ subsys.nqn }} 2>/dev/null || true
+{% endfor %}
+
+    echo "NVMe-oF target stopped"
+}
+
+case "$1" in
+    start)
+        start
+        ;;
+    stop)
+        stop
+        ;;
+    restart)
+        stop
+        start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

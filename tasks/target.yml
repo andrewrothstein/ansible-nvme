@@ -1,0 +1,32 @@
+---
+- name: Load NVMe target kernel modules
+  become: true
+  community.general.modprobe:
+    name: '{{ item }}'
+    state: present
+    persistent: present
+  loop: '{{ nvme_target_kernel_modules }}'
+
+- name: Install nvmet-target systemd service
+  become: true
+  ansible.builtin.template:
+    src: nvmet-target.service.j2
+    dest: /etc/systemd/system/nvmet-target.service
+    mode: '0644'
+  notify: Reload systemd
+
+- name: Install nvmet-target configuration script
+  become: true
+  ansible.builtin.template:
+    src: nvmet-target-config.sh.j2
+    dest: /usr/local/bin/nvmet-target-config.sh
+    mode: '0755'
+  notify: Restart nvmet-target
+
+- name: Enable and start nvmet-target service
+  become: true
+  ansible.builtin.systemd:
+    name: nvmet-target
+    enabled: true
+    state: started
+    daemon_reload: true

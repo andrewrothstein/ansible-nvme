@@ -1,0 +1,26 @@
+---
+- name: Resolve platform specific vars
+  ansible.builtin.include_vars: '{{ item }}'
+  with_first_found:
+    - files:
+        - '{{ ansible_facts["distribution"] }}-{{ ansible_facts["distribution_release"] }}.yml'
+        - '{{ ansible_facts["distribution"] }}.yml'
+        - '{{ ansible_facts["os_family"] }}.yml'
+      skip: true
+      paths:
+        - '{{ role_path }}/vars'
+
+- name: Install nvme-cli packages
+  become: true
+  ansible.builtin.package:
+    name: '{{ nvme_os_pkgs }}'
+    state: present
+  when: nvme_cli_install
+
+- name: Configure NVMe-oF target
+  ansible.builtin.include_tasks: target.yml
+  when: nvme_target_enable
+
+- name: Configure NVMe-oF initiator
+  ansible.builtin.include_tasks: initiator.yml
+  when: nvme_initiator_enable

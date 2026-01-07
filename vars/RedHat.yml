@@ -1,0 +1,8 @@
+---
+nvme_os_pkgs:
+  - nvme-cli
+nvme_target_kernel_modules:
+  - nvmet
+  - nvmet-tcp
+nvme_initiator_kernel_modules:
+  - nvme-tcp

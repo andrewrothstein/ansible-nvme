@@ -1,0 +1,22 @@
+---
+- name: Load NVMe initiator kernel modules
+  become: true
+  community.general.modprobe:
+    name: '{{ item }}'
+    state: present
+    persistent: present
+  loop: '{{ nvme_initiator_kernel_modules }}'
+
+- name: Connect to NVMe-oF targets
+  become: true
+  ansible.builtin.command:
+    cmd: >
+      nvme connect
+      -t {{ item.transport | default('tcp') }}
+      -a {{ item.addr }}
+      -s {{ item.port | default(4420) }}
+      -n {{ item.nqn }}
+  loop: '{{ nvme_initiator_connections }}'
+  register: nvme_connect_result
+  changed_when: nvme_connect_result.rc == 0
+  failed_when: false
