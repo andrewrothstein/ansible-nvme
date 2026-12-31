@@ -1,12 +1,12 @@
 ---
 galaxy_info:
-  author: 'Andrew Rothstein'
+  author: Andrew Rothstein
   description: '@TODO document nvme goes here'
-  company: 'BlackRock'
+  company: BlackRock
   galaxy_tags: []
   license: MIT
   min_ansible_version: '1.2'
-  namespace: 'andrewrothstein'
+  namespace: andrewrothstein
   platforms:
     - name: Alpine
       versions:
@@ -20,8 +20,8 @@ galaxy_info:
         - trixie
     - name: EL
       versions:
-        - '9'
         - '10'
+        - '9'
     - name: Fedora
       versions:
         - all
@@ -32,4 +32,5 @@ galaxy_info:
       versions:
         - jammy
         - noble
-  role_name: 'nvme'
+        - resolute
+  role_name: nvme
