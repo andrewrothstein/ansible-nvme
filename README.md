@@ -1,8 +1,28 @@
 andrewrothstein.nvme
 ===========================
-![Build Status](https://github.com/andrewrothstein/nvme/actions/workflows/build.yml/badge.svg)
+![Build Status](https://github.com/andrewrothstein/ansible-nvme/actions/workflows/build.yml/badge.svg)
 
 @TODO document nvme goes here
+
+Installation
+------------
+
+From git, without contacting Ansible Galaxy. Add this to your `requirements.yml` and run `ansible-galaxy role install -r requirements.yml`:
+
+```yml
+- name: andrewrothstein.nvme
+  src: https://github.com/andrewrothstein/ansible-nvme.git
+  scm: git
+  version: <commit sha>
+```
+
+Use the commit of the [release](https://github.com/andrewrothstein/ansible-nvme/tags) you want. A tag name also works, but a tag can be moved and a commit cannot.
+
+From Ansible Galaxy:
+
+```sh
+ansible-galaxy role install andrewrothstein.nvme
+```
 
 Requirements
 ------------
